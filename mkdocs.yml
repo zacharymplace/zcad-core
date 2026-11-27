@@ -69,6 +69,7 @@ nav:
       - Joint coupons: roadmaps/joint-coupons.md
       - Sweep plates: roadmaps/sweep-plates.md
       - Generated print-day pages: roadmaps/print-day-pages.md
+      - The benchmark boat: roadmaps/benchmark-boat.md
   - API Reference:
       - Overview: reference/index.md
       - assemblies: reference/assemblies.md

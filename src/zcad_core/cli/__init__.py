@@ -24,6 +24,7 @@ from collections.abc import Sequence
 
 from zcad_core.cli import (
     board,
+    boat,
     candidate,
     compensation,
     coupon,
@@ -65,6 +66,7 @@ _COMMAND_GROUPS = (
     enclosure_group,
     compensation,
     coupon,
+    boat,
     joint,
     thermal,
     slice_check,
