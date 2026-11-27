@@ -18,6 +18,12 @@ each finished one:
   files and runs ``zcad-validation coupon trial complete``. A coupon has no
   verdict: answered ``measured``, its readings are recorded; answered
   ``fail``, it did not print, so there is nothing to record;
+- a benchmark boat under ``evidence/boats/``: fills in the trial's own
+  ``observations.json`` and ``measurements.json`` and runs
+  ``zcad-validation boat trial complete``. Its two checks must be answered;
+  a bridge, a mark, the stem, the stub's tear or the tongue left unanswered
+  is recorded as skipped. Like a coupon it has no verdict. A boat's folder
+  must not share a coupon's name, since a coupon of that name is found first;
 - a Gridfinity bin or baseplate under ``evidence/gridfinity/``: writes the
   same two files and ``fit.json`` from the answer's ``fit`` (what it was
   fitted with and how it felt), and runs
@@ -58,6 +64,7 @@ from pathlib import Path
 from typing import Any
 
 from zcad_core.cli import main as zcad
+from zcad_core.features.benchmark_boat_trial import CHECKS as BOAT_CHECKS
 from zcad_core.profiles import derive_compensation_profile
 from zcad_core.profiles.compensation import FIGURES
 
@@ -140,6 +147,11 @@ def find_print(evidence_root: Path, candidate_id: str) -> tuple[str, Path]:
 
     if (coupon / "coupon.json").is_file():
         return "coupon", coupon
+
+    boat = evidence_root / "boats" / candidate_id
+
+    if (boat / "boat.json").is_file():
+        return "boat", boat
 
     enclosure = evidence_root / "enclosures" / candidate_id
 
@@ -302,6 +314,73 @@ def record_coupon(answer: Answer, build: Path) -> dict[str, Any]:
     return {"trial_record": completed["trial_record"]}
 
 
+def boat_unfinished(answer: Answer) -> str | None:
+    """Why a boat's answer cannot be recorded yet, if it cannot. Only its two
+    checks must be answered; the rest may be left, and are recorded as skipped."""
+
+    open_checks = [
+        check
+        for check, _ in BOAT_CHECKS
+        if answer.observations.get(check, {}).get("passed") is None
+    ]
+
+    if open_checks:
+        return f"unanswered checks: {', '.join(open_checks)}"
+
+    if not answer.disposition:
+        return "no disposition"
+
+    if answer.disposition in GIVE_UP:
+        return "the boat did not print, so it has nothing to record; print another"
+
+    tongue = answer.observations.get("stub_tongue", {}).get("passed")
+
+    if not answer.measured and tongue is None:
+        return f"a {answer.disposition} needs at least one measurement"
+
+    return None
+
+
+def record_boat(answer: Answer, build: Path) -> dict[str, Any]:
+    """Record a boat trial over the trial's own templates: each check answered,
+    each one left as skipped, and every feature measured."""
+
+    trial = build / "trials" / "trial-001"
+    observations = json.loads((trial / "observations.json").read_text("utf-8"))
+
+    for name, entry in observations.items():
+        given = answer.observations.get(name, {})
+
+        if given.get("passed") is None:
+            entry["result"] = "skipped"
+        else:
+            entry["result"] = "pass" if given["passed"] else "fail"
+            entry["notes"] = given.get("notes", "")
+
+    _write(trial / "observations.json", observations)
+    measurements = json.loads((trial / "measurements.json").read_text("utf-8"))
+
+    for name, entry in answer.measured.items():
+        # One the boat does not have is kept, for the engine to refuse by name.
+        measurements.setdefault(name, {})["value_mm"] = entry["value_mm"]
+        measurements[name]["notes"] = entry.get("notes", "")
+
+    _write(trial / "measurements.json", measurements)
+    completed = _run(
+        [
+            "boat",
+            "trial",
+            "complete",
+            "--trial-directory",
+            str(trial),
+            "--notes",
+            answer.notes,
+        ]
+    )
+
+    return {"trial_record": completed["trial_record"]}
+
+
 def record_gridfinity(answer: Answer, build: Path) -> dict[str, Any]:
     """Record a Gridfinity trial: its checks, its measurements, and what it
     was fitted with, over the trial's own fit template."""
@@ -403,7 +482,7 @@ def recorded(kind: str, location: Path) -> bool:
     if kind == "group":
         return (trial / "enclosure-group-trial.json").is_file()
 
-    if kind == "coupon":
+    if kind in ("coupon", "boat"):
         return (trial / "calibration-coupon-trial.json").is_file()
 
     if kind == "gridfinity":
@@ -423,7 +502,12 @@ def plan(answer: Answer, evidence_root: Path) -> tuple[str, str, Path | None]:
     if recorded(kind, location):
         return kind, "already recorded", location
 
-    reason = joint_unfinished(answer) if kind == "joint" else answer.unfinished()
+    if kind == "boat":
+        reason = boat_unfinished(answer)
+    elif kind == "joint":
+        reason = joint_unfinished(answer)
+    else:
+        reason = answer.unfinished()
 
     if reason is None and kind == "coupon" and answer.disposition in GIVE_UP:
         reason = "the coupon did not print, so it has nothing to record; print another"
@@ -534,6 +618,8 @@ def main() -> int:
                 entry["result"] = record_fixture(answer, location)
             elif kind == "coupon":
                 entry["result"] = record_coupon(answer, location)
+            elif kind == "boat":
+                entry["result"] = record_boat(answer, location)
             elif kind == "gridfinity":
                 entry["result"] = record_gridfinity(answer, location)
             elif kind == "joint":

@@ -10,8 +10,9 @@ A small boat is the print everybody makes first on a new printer or a new spool.
 3DBenchy's size and silhouette, with each of its features set to a size the coupon already measures and a few the coupon cannot reach. One
 print then reads as a coupon and also says something about walls, bridges and overhangs.
 
-**Status (2026-11-27): phase 1 is built.** `zcad-validation boat build` builds the boat and writes its record; see
-[Phase 1, as built](#phase-1-as-built). It is one valid solid, 60 x 30 x 48 mm with its stub off. It slices with no warning and has not been printed. The
+**Status (2026-11-27): phases 1 and 2 are built.** `zcad-validation boat build` builds the boat and writes its record, `boat trial` records
+a print of it, `compensation derive` reads that trial, and `record-print-day.py` records one from the checklist; see
+[Phase 1, as built](#phase-1-as-built) and [Phase 2, as built](#phase-2-as-built). It is one valid solid, 60 x 30 x 48 mm with its stub off. It slices with no warning and has not been printed. The
 standalone draft it came from is in `exports/benchmark-boat/` (ignored by git).
 
 ## What the engine does not claim
@@ -49,14 +50,27 @@ Each measured size is read from the code that sizes it in a product, as the join
 | Port and starboard funnel bores, upright | 3.4 and 4.6 mm, 11 mm deep | `FastenerSpec`: the M3 screw hole and insert pocket | `hole_shortfall_mm` |
 | Cargo pocket | 8 mm wide | the coupon's middle pocket | `side_gap_shortfall_mm` |
 | Scuppers, three a side | 0.85, 0.9 and 1.0 mm high | the coupon's slot heights | `vertical_play_shortfall_mm`, held back for now |
-| Stub tongue | 1 mm thick, 12 mm tall, stop at 1.44 mm | `flexure_for` at the provisional 1.5 per cent | `strain_limit` |
+| Stub tongue | 1 mm thick, 12 mm tall, stop at 1.44 mm | `flexure_for` at the provisional 1.5 per cent | none; see the tongue's decision below |
 
 The draft copies these numbers. The engine build imports them, and a test holds each equal to the coupon's.
 
 ## Decision: a boat's trial is a coupon trial
 
-The boat writes the same record a coupon does for the features above, so `compensation derive` reads a boat trial as it reads a coupon trial
-and a profile can be pooled from one of each. The boat is built with no hole compensation, as the coupon is.
+A boat's trial writes the record a coupon's does, `calibration-coupon-trial.json`, so `compensation derive` reads a boat trial as it reads a
+coupon trial, with no code of its own for boats, and a profile can be pooled from one of each. The boat is built with no hole compensation,
+as the coupon is.
+
+Only what a boat shares exactly with the coupon goes where the profile looks, in `measurements`: the two funnel bores and the cargo pocket.
+Everything else is kept beside them in the same record, in `recorded_measurements`, `recorded_tongues` and `eye_checks`.
+
+## Decision: the stub's tongue is recorded, not pooled
+
+A coupon bends five tongues, and a trial's limit is the highest strain every tongue up to it survived. The profile takes the lowest limit
+across its trials, since a limit must hold on every print. A boat bends one tongue, at 1.5 per cent. Were it written where the profile
+looks, a boat whose tongue survived would say the limit is 1.5 per cent and no higher, and would hold a profile down to that however far the
+coupons' tongues bent. So a boat trial leaves `tongues` empty and keeps its result in `recorded_tongues`. A pass proves nothing a coupon has
+not; a failure is worth seeing, and is there to be seen. This reverses the table above as first drawn, which sent the tongue to
+`strain_limit`.
 
 ## Decision: what the coupon cannot measure is recorded, not applied
 
@@ -93,8 +107,9 @@ so it cannot list a feature the boat does not have. Today's insert is a hand-mad
 ## The command and the files
 
 ```bash
-zcad-validation boat build --output-directory evidence/boats/a1-mini-petg-01 --slice
-zcad-validation boat trial complete --trial-directory evidence/boats/a1-mini-petg-01/trials/trial-001
+zcad-validation boat build --output-directory evidence/boats/zb-001-a1-mini-petg-01 --slice
+zcad-validation boat trial start --build-record evidence/boats/zb-001-a1-mini-petg-01/boat.json   # for a boat built without --slice
+zcad-validation boat trial complete --trial-directory evidence/boats/zb-001-a1-mini-petg-01/trials/trial-001
 zcad-validation compensation derive
 ```
 
@@ -119,6 +134,33 @@ insert, a slice in `slice/` and an open trial. `record-print-day.py` records a b
 
 Each phase is one PR, and a build without a boat is unchanged in every phase.
 
+### Phase 2, as built
+
+`features/benchmark_boat_trial.py`, with `boat trial start` and `boat trial complete` in `cli/boat.py`. `boat build --slice` now opens the first
+trial, as the coupon's does.
+
+- **A trial asks for 19 readings and 10 answers.** The eleven features, the envelope's three sides and the five distances between the
+  crosses; two checks that must be answered (printed cleanly, features open), seven judged by eye that may be skipped (three bridges, the
+  keel's line, the transom's mark, the stem, the stub's tear), and the tongue.
+- **Three readings feed the profile**: the two funnel bores into `hole_shortfall_mm` and the cargo pocket into `side_gap_shortfall_mm`. A
+  test completes a boat trial and a coupon trial and derives one profile from the two.
+- **The scuppers and the portholes are held back** in `recorded_measurements`, each with the figure it would bear on. A test holds that a
+  scupper reading reaches no figure.
+- **The tongue cannot lower a limit.** A test fails the boat's tongue beside a coupon whose tongues survived to 3 per cent, and the profile's
+  limit stays 3 per cent.
+- **`compensation.py` is unchanged.** Nothing was added for boats; the trial record is shaped so that nothing was needed.
+- **The record is at 1.1.0.** `boat.json` now marks its tongue `recorded_only` and states its orientation. A boat built at 1.0.0 opens and
+  completes a trial as it is.
+- **The z-cadalog lists a boat** as a benchmark boat, from one line in `build-catalog.py`.
+- **Print day.** `record-print-day.py` finds a boat under `evidence/boats/`, fills in the trial's own templates from the checklist's answers
+  and runs `boat trial complete`. Its two checks must be answered; anything else left unanswered is recorded as skipped. Answered `fail`, it
+  did not print and nothing is recorded. The Fixture Fit Trials checklist has a Boat tab for `zb-001-a1-mini-petg-01`.
+- **A boat's folder must not share a coupon's name.** The recorder looks a print up by its folder's name and finds a coupon first, so a boat
+  in `evidence/boats/a1-mini-petg-01` would be taken for the coupon of that name. Name a boat's folder for the boat, as above. The first
+  slice's folder has the clashing name and is not the one on print day.
+- **The checklist's figures are copied by hand**, as every print's are until the generated print-day pages are built: 61 minutes and 13.3 g,
+  from the first slice.
+
 ### Phase 1, as built
 
 `features/benchmark_boat.py` and `cli/boat.py`, with the two faces and their licence texts in `features/data/fonts/`.
@@ -141,9 +183,11 @@ Each phase is one PR, and a build without a boat is unchanged in every phase.
 
 ## Open questions
 
-- **Whether the scuppers pool with the coupon's slots.** A 6 mm bridge sags less than an 8 mm one. The proposal is to record them and leave them
-  out of `vertical_play_shortfall_mm` until a boat and a coupon printed on the same day agree. Two 8 mm scuppers a side would pool at once, at
+- **Whether the scuppers pool with the coupon's slots.** A 6 mm bridge sags less than an 8 mm one. They are recorded and left out of
+  `vertical_play_shortfall_mm` until a boat and a coupon printed on the same day agree. Two 8 mm scuppers a side would pool at once, at
   the cost of one height.
 - **Whether a hole on its side earns its own figure.** Recorded from the first trial; applied only if it differs.
 - **Whether the catalogue number is the name.** `ZB-001` is a working mark, chosen to sit with the owner's other catalogue numbers.
+- **Whether the stub should carry the coupon's five tongues.** Then a boat's trial would give a limit of its own and could be pooled. It would
+  lengthen the stub and the print.
 - **Whether the tabs tear.** Three tabs of 2 x 0.6 mm are a guess; a sweep of tab counts on one plate would settle it.
