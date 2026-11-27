@@ -18,7 +18,8 @@ size the coupon measures:
   recorded as ``horizontal_hole_shortfall_mm`` and read by nothing yet; and
 - **the stub's tongue**: one coupon tongue and its stop, bent to the provisional
   strain limit, on a plate behind the transom that tears off along three tabs, so
-  the boat does not carry a thin post once it is handled.
+  the boat does not carry a thin post once it is handled. One tongue cannot give
+  a strain limit, so it too is recorded and read by nothing.
 
 The roof, the window and the doors are bridges, the stem is an overhang, and four
 crosses stamped in the deck stand at the corners of an isosceles trapezoid, whose
@@ -59,6 +60,7 @@ from zcad_core.features.calibration_coupon import (
     SLOT,
     SLOT_HEIGHTS_MM,
     TONGUE_LENGTH_MM,
+    TONGUE_ORIENTATION,
     TONGUE_STOP_MM,
     TONGUE_THICKNESS_MM,
     TONGUE_WIDTH_MM,
@@ -68,7 +70,7 @@ from zcad_core.features.calibration_coupon import (
 from zcad_core.features.mounts import PROVISIONAL_STRAIN_LIMIT, flexure_for
 from zcad_core.hardware import FastenerSpec
 
-BOAT_SCHEMA_VERSION = "1.0.0"
+BOAT_SCHEMA_VERSION = "1.1.0"
 BUILD_RECORD = "boat.json"
 CATALOGUE = "ZB-001"
 
@@ -815,8 +817,12 @@ def write_boat_record(
             feature.name: feature.nominal_mm for feature in boat.features
         },
         "scupper_span_mm": SCUPPER_SPAN_MM,
+        "tongue_orientation": TONGUE_ORIENTATION,
         "tongue": {
             "name": "stub_tongue",
+            # One tongue cannot give a limit; a trial keeps its result beside
+            # what the compensation profile reads.
+            "recorded_only": True,
             "strain": boat.tongue_strain,
             "deflection_mm": round(deflection, 3),
             "length_mm": TONGUE_LENGTH_MM,

@@ -1,7 +1,8 @@
-"""zcad-validation boat: build and slice a benchmark boat.
+"""zcad-validation boat: build a benchmark boat and record a print of it.
 
-See :mod:`zcad_core.features.benchmark_boat` for what it measures. Its trial, and
-the compensation profile reading it, are the roadmap's next phase.
+See :mod:`zcad_core.features.benchmark_boat` for what it measures, and
+:mod:`zcad_core.features.benchmark_boat_trial` for which of its readings the
+compensation profile pools.
 """
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ from zcad_core.features.benchmark_boat import (
     boat_checks,
     build_boat,
     write_boat_record,
+)
+from zcad_core.features.benchmark_boat_trial import (
+    complete_boat_trial,
+    start_boat_trial,
 )
 from zcad_core.features.calibration_coupon import sha256
 from zcad_core.geometry.cadquery_support import workplane_shape
@@ -115,8 +120,33 @@ def _boat_build(args: argparse.Namespace) -> int:
     if args.slice:
         models = write_print_copies(args.output_directory / "print", args.name, shapes)
         payload["print"] = _slice(args, models, record, stl)
+        payload["trial"] = str(start_boat_trial(record))
 
     emit(payload)
+
+    return 0
+
+
+def _boat_trial_start(args: argparse.Namespace) -> int:
+    trial = start_boat_trial(args.build_record)
+    emit(
+        {
+            "trial": str(trial),
+            "observations": str(trial / "observations.json"),
+            "measurements": str(trial / "measurements.json"),
+        }
+    )
+
+    return 0
+
+
+def _boat_trial_complete(args: argparse.Namespace) -> int:
+    record = complete_boat_trial(
+        args.trial_directory,
+        material_profile_id=args.material_profile,
+        notes=args.notes,
+    )
+    emit({"trial_record": str(record)})
 
     return 0
 
@@ -144,7 +174,10 @@ def register(
     build.add_argument(
         "--slice",
         action="store_true",
-        help="also slice it with Bambu Studio, in <output-directory>/slice",
+        help=(
+            "also slice it with Bambu Studio, in <output-directory>/slice, and "
+            "open the first trial"
+        ),
     )
     build.add_argument(
         "--print-copies",
@@ -156,3 +189,17 @@ def register(
     )
     build.add_argument("--slicer-profile", type=Path, default=DEFAULT_SLICER_PROFILE)
     build.set_defaults(handler=_boat_build)
+    trial = commands.add_parser("trial", help="record a print of a built boat")
+    trial_commands = trial.add_subparsers(dest="trial_command", required=True)
+    start = trial_commands.add_parser(
+        "start", help="write the next trial's observation and measurement templates"
+    )
+    start.add_argument("--build-record", required=True, type=Path)
+    start.set_defaults(handler=_boat_trial_start)
+    complete = trial_commands.add_parser(
+        "complete", help="validate a filled-in trial and write its record"
+    )
+    complete.add_argument("--trial-directory", required=True, type=Path)
+    complete.add_argument("--material-profile", default="petg")
+    complete.add_argument("--notes", default="")
+    complete.set_defaults(handler=_boat_trial_complete)
