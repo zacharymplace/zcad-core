@@ -37,6 +37,230 @@
     "cli/enclosure_group_review.py:_REVIEW_LID_LIFT_MM": {
       "status": "unstated"
     },
+    "features/benchmark_boat.py:BEAM_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:BOX_POCKET_DEPTH_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:BOX_TOP_MM": {
+      "status": "sourced",
+      "source": "The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model"
+    },
+    "features/benchmark_boat.py:BOX_WALL_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:BOX_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:BULWARK_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CATALOGUE_LEADING_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CATALOGUE_SIZE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CATALOGUE_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CROSS_AFT_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CROSS_ARM_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CROSS_FORE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:CROSS_LINE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DECK_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DISPLAY_SIZE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DISPLAY_Y_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DISPLAY_Z_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DOOR_TOP_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:DOOR_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:EAVE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:FUNNEL_BORE_DEPTH_MM": {
+      "status": "sourced",
+      "source": "The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model"
+    },
+    "features/benchmark_boat.py:FUNNEL_GAP_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:FUNNEL_WALL_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:FUNNEL_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:FUNNEL_Y_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:HEIGHT_MM": {
+      "status": "sourced",
+      "source": "The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model"
+    },
+    "features/benchmark_boat.py:HOUSE_HALF_BEAM_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:HOUSE_TOP_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:HOUSE_WALL_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:HOUSE_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:LENGTH_MM": {
+      "status": "sourced",
+      "source": "The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model"
+    },
+    "features/benchmark_boat.py:PORTHOLE_Y_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:PORTHOLE_Z_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:ROOF_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:SCUPPER_MIDDLE_X_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:SCUPPER_PITCH_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:SCUPPER_SPAN_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:SHEER_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STAMP_DEPTH_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STEM_ANGLE_DEG": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_GAP_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_HALF_WIDTH_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_LABEL_SIZE_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_LABEL_Y_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_MARGIN_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_POST_OFFSET_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_TABS_Y_MM": {
+      "status": "design_default",
+      "note": "A guess until a stub has been torn, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_TAB_MM": {
+      "status": "design_default",
+      "note": "A guess until a stub has been torn, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_TAB_WIDTH_MM": {
+      "status": "design_default",
+      "note": "A guess until a stub has been torn, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:STUB_TONGUE_Y_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:WINDOW_HEIGHT_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:WINDOW_SILL_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:WINDOW_WIDTH_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:_KEEL_HALF_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
+    "features/benchmark_boat.py:_SHEER_HALF_MM": {
+      "status": "design_default",
+      "note": "The boat's own design choice, as features/benchmark_boat.py states"
+    },
     "features/board_cradle.py:BoardCradleParameters.clearance_mm": {
       "status": "unstated"
     },
