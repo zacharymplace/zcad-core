@@ -2,9 +2,11 @@
 
 Resolves Bambu system presets for a project slicer profile's printer and
 material, applies the settings the profile declares, and slices one or more
-STL files onto a single plate. Parts are sliced in the orientation their STL
-files give them: Bambu may arrange them (translate, and spin about Z) but
-never re-orients them. Writes to the output directory:
+STL files onto a single plate. Mapped printers, each with a 0.4 mm nozzle and
+PETG: the Bambu Lab A1 mini (``bambu-lab-a1-mini``, 180 mm bed) and the
+Bambu Lab A1 (``bambu-lab-a1``, 256 mm bed). Parts are sliced in the
+orientation their STL files give them: Bambu may arrange them (translate, and
+spin about Z) but never re-orients them. Writes to the output directory:
 
 - ``slice-summary.json``: Bambu version, presets, applied settings, model and
   G-code hashes, slice metrics, and the source commit it was cut from
@@ -36,13 +38,23 @@ BAMBU_STUDIO = Path("/Applications/BambuStudio.app")
 SLICE_TIMEOUT_SECONDS = 900.0
 SLICE_SUMMARY_SCHEMA_VERSION = "1.2.0"
 
-# Project profile ids -> Bambu system presets, keyed by nozzle diameter.
-MACHINE_PRESETS = {("bambu-lab-a1-mini", 0.4): "Bambu Lab A1 mini 0.4 nozzle"}
-PROCESS_PRESETS = {("bambu-lab-a1-mini", 0.4): "0.20mm Standard @BBL A1M"}
-FILAMENT_PRESETS = {
-    ("bambu-lab-a1-mini", "petg", 0.4): "Bambu PETG Basic @BBL A1M 0.4 nozzle"
+# Project profile ids -> Bambu system presets, keyed by nozzle diameter. The
+# names are Bambu's own, as Bambu Studio 02.08.01.55 ships them: the A1's PETG
+# preset carries no nozzle suffix, where the A1 mini's does.
+MACHINE_PRESETS = {
+    ("bambu-lab-a1-mini", 0.4): "Bambu Lab A1 mini 0.4 nozzle",
+    ("bambu-lab-a1", 0.4): "Bambu Lab A1 0.4 nozzle",
 }
-# The A1 mini ships with the textured PEI plate, the usual surface for PETG.
+PROCESS_PRESETS = {
+    ("bambu-lab-a1-mini", 0.4): "0.20mm Standard @BBL A1M",
+    ("bambu-lab-a1", 0.4): "0.20mm Standard @BBL A1",
+}
+FILAMENT_PRESETS = {
+    ("bambu-lab-a1-mini", "petg", 0.4): "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+    ("bambu-lab-a1", "petg", 0.4): "Bambu PETG Basic @BBL A1",
+}
+# The A1 and A1 mini both ship with the textured PEI plate, the usual surface
+# for PETG.
 BED_TYPE = "Textured PEI Plate"
 
 

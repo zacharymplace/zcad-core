@@ -19,7 +19,8 @@ Responsibilities:
   holding nests, insert jigs and stackable items built round them
 - Wearables: caliper captures of sealed devices, the cradles and cases that
   hold them, and snap shells for the Dexcom G7 and Tandem Mobi
-- Slicing and print-trial records
+- Slicing (Bambu Studio, for the Bambu Lab A1 mini and A1) and print-trial
+  records
 - An interactive 3D viewer of the enclosures
 
 This repository intentionally contains no product-specific models.
