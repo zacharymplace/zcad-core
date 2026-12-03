@@ -23,6 +23,7 @@ from collections.abc import Sequence
 
 from zcad_core.cli import (
     board,
+    cable_clip,
     candidate,
     compensation,
     coupon,
@@ -71,6 +72,7 @@ _COMMAND_GROUPS = (
     nest,
     jig,
     holder,
+    cable_clip,
     gridfinity,
 )
 
