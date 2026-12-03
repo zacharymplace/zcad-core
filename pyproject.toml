@@ -43,6 +43,7 @@ zcad_core = [
   "hardware/data/board-components/*.json",
   "hardware/data/boards/*.json",
   "features/data/*.html",
+  "features/data/fonts/*",
 ]
 
 [tool.ruff]

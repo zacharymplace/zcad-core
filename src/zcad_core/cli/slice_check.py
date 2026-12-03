@@ -40,6 +40,7 @@ _BUILD_COMMANDS = (
     ("enclosure", "build"),
     ("enclosure-group", "build"),
     ("coupon", "build"),
+    ("boat", "build"),
 )
 # What the rebuild leaves out: where it writes, and the work it does not need.
 _DROPPED_FLAGS = frozenset({"--slice", "--review"})

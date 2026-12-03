@@ -6,14 +6,14 @@ The engine states no strength, holding force or load claim, and a figure it did 
 
 **Scope.** Module-level numeric constants, and the non-zero numeric defaults of dataclass fields and function parameters. A default of zero (no offset, none) is not a figure and is not listed. Not covered: a number inside a function body, a default given by `field(...)` or a factory, a keyword argument at a call (so a module-level instance such as a display's is not listed), and a number in a data file. A status is only as good as what the code says: a `sourced` figure is as the code cites it and has not been re-checked against the standard. An `unstated` figure is not wrong; it has no basis written down. Adding a figure without recording it fails the test suite.
 
-## The 820 figures
+## The 876 figures
 
 | Status | Count | Meaning |
 | --- | ---: | --- |
-| `sourced` | 50 | From a named standard, datasheet or format (the source is as the code cites it; not re-checked) |
+| `sourced` | 54 | From a named standard, datasheet or format (the source is as the code cites it; not re-checked) |
 | `estimated` | 9 | Read off a drawing's scale or a stated rough estimate: the source does not state it outright |
 | `measured` | 1 | The engine's default until a build applies a joint profile that measured it |
-| `design_default` | 113 | The engine's own choice, which the code says is a default, a design value or a guess |
+| `design_default` | 165 | The engine's own choice, which the code says is a default, a design value or a guess |
 | `example` | 3 | An illustrative figure, not claimed right for any real part |
 | `unstated` | 644 | No basis is stated in the code |
 
@@ -21,6 +21,10 @@ The engine states no strength, holding force or load claim, and a figure it did 
 
 | Figure | Value | Basis |
 | --- | --- | --- |
+| `features/benchmark_boat.py:BOX_TOP_MM` | `15.5` | The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model |
+| `features/benchmark_boat.py:FUNNEL_BORE_DEPTH_MM` | `11.0` | The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model |
+| `features/benchmark_boat.py:HEIGHT_MM` | `48.0` | The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model |
+| `features/benchmark_boat.py:LENGTH_MM` | `60.0` | The 3DBenchy's nominal size as Wikipedia's 3DBenchy article lists it (read 2026-11-27), as features/benchmark_boat.py states; not measured off the model |
 | `features/enclosure_group_viewer.py:_MAX_VERTICES` | `65535` | The 16-bit vertex index of the mesh the viewer writes, as stated in features/enclosure_group_viewer.py |
 | `features/enclosure_review.py:_SCREW_LENGTHS_MM` | `(4, 5, 6, 8, 10, 12, 16, 20, 25, 30)` | Standard metric screw lengths, as stated in features/enclosure_review.py; no standard number is cited |
 | `features/gridfinity_standard.py:BASEPLATE_CELL_RADIUS_MM` | `4.0` | Unofficial Gridfinity specification, github.com/gridfinity-unofficial/specification, README and profile drawings, the baseplate drawing's 8.0 corner; Gridfinity Rebuilt, github.com/kennetek/gridfinity-rebuilt-openscad at 910e22d (MIT), gridfinity-baseplate.scad BASEPLATE_OUTER_DIAMETER |
@@ -96,6 +100,58 @@ The engine states no strength, holding force or load claim, and a figure it did 
 
 | Figure | Value | Basis |
 | --- | --- | --- |
+| `features/benchmark_boat.py:BEAM_MM` | `30.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:BOX_POCKET_DEPTH_MM` | `4.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:BOX_WALL_MM` | `2.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:BOX_X_MM` | `(-25.0, -12.0)` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:BULWARK_MM` | `1.6` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CATALOGUE_LEADING_MM` | `5.2` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CATALOGUE_SIZE_MM` | `3.6` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CATALOGUE_X_MM` | `-6.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CROSS_AFT_MM` | `(-18.5, 9.2)` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CROSS_ARM_MM` | `3.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CROSS_FORE_MM` | `(11.0, 7.0)` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:CROSS_LINE_MM` | `0.8` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DECK_MM` | `10.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DISPLAY_SIZE_MM` | `6.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DISPLAY_Y_MM` | `-3.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DISPLAY_Z_MM` | `5.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DOOR_TOP_MM` | `26.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:DOOR_X_MM` | `(-5.0, 2.0)` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:EAVE_MM` | `1.2` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:FUNNEL_GAP_MM` | `0.8` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:FUNNEL_WALL_MM` | `1.8` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:FUNNEL_X_MM` | `-2.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:FUNNEL_Y_MM` | `4.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:HOUSE_HALF_BEAM_MM` | `9.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:HOUSE_TOP_MM` | `32.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:HOUSE_WALL_MM` | `2.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:HOUSE_X_MM` | `(-8.0, 8.0)` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:PORTHOLE_Y_MM` | `4.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:PORTHOLE_Z_MM` | `25.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:ROOF_MM` | `2.4` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:SCUPPER_MIDDLE_X_MM` | `-7.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:SCUPPER_PITCH_MM` | `9.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:SCUPPER_SPAN_MM` | `6.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:SHEER_MM` | `14.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STAMP_DEPTH_MM` | `0.4` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STEM_ANGLE_DEG` | `45.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_GAP_MM` | `1.2` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_HALF_WIDTH_MM` | `7.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_LABEL_SIZE_MM` | `3.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_LABEL_Y_MM` | `-3.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_MARGIN_MM` | `2.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_MM` | `1.6` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_POST_OFFSET_MM` | `6.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_TABS_Y_MM` | `(-5.0, 0.0, 5.0)` | A guess until a stub has been torn, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_TAB_MM` | `0.6` | A guess until a stub has been torn, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_TAB_WIDTH_MM` | `2.0` | A guess until a stub has been torn, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:STUB_TONGUE_Y_MM` | `4.5` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:WINDOW_HEIGHT_MM` | `9.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:WINDOW_SILL_MM` | `20.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:WINDOW_WIDTH_MM` | `10.0` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:_KEEL_HALF_MM` | `((10.0, 6.5), (2.0, 11.0), (-20.0, 11.0), (-26.0, 8.0))` | The boat's own design choice, as features/benchmark_boat.py states |
+| `features/benchmark_boat.py:_SHEER_HALF_MM` | `((20.0, 10.5), (8.0, 15.0), (-22.0, 15.0), (-30.0, 11.0))` | The boat's own design choice, as features/benchmark_boat.py states |
 | `features/enclosure_openings.py:_OPENING_CLEARANCE_MM` | `0.6` | The builder's default fit, before hole compensation widens it |
 | `features/enclosure_thermal.py:DEFAULT_SERVICE_LIMIT_C` | `60.0` | A design value for PETG's continuous air temperature, well under the 70 to 80 C at which it softens; a material profile's max_service_c overrides it |
 | `features/gridfinity.py:DEFAULT_WALL_MM` | `1.2` | A design value: the A1 mini profile's minimum wall; Gridfinity Rebuilt's own choice is 0.95 mm, under that minimum |
