@@ -1,8 +1,11 @@
 """Tests for profile-aware CAD validation."""
 
+from pathlib import Path
+
 import cadquery as cq
 import pytest
 
+from zcad_core.profiles.loading import load_printer_profile
 from zcad_core.validation.profile_rules import (
     raise_for_validation_errors,
     validate_build_volume,
@@ -64,6 +67,28 @@ def test_build_volume_violation_is_error(
     assert len(issues) == 1
     assert issues[0].severity == "error"
     assert issues[0].code == "build_volume_x_exceeded"
+
+
+def test_part_over_180_mm_fits_the_a1_but_not_the_a1_mini() -> None:
+    printers = Path("profiles/printers")
+    model = cq.Workplane("XY").box(245, 200, 30)
+
+    mini = validate_build_volume(
+        part_name="caddy",
+        model=model,
+        printer_profile=load_printer_profile(printers / "bambu-lab-a1-mini.json"),
+    )
+    a1 = validate_build_volume(
+        part_name="caddy",
+        model=model,
+        printer_profile=load_printer_profile(printers / "bambu-lab-a1.json"),
+    )
+
+    assert {issue.code for issue in mini} == {
+        "build_volume_x_exceeded",
+        "build_volume_y_exceeded",
+    }
+    assert a1 == []
 
 
 def test_minimum_wall_violation_is_error(

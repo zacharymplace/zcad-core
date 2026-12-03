@@ -36,6 +36,16 @@ def profiles() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     )
 
 
+def a1_profiles() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    return (
+        load_printer_profile(Path("profiles/printers/bambu-lab-a1.json")),
+        load_material_profile(Path("profiles/materials/petg.json")),
+        load_slicer_profile(
+            Path("profiles/slicers/bambu-studio-a1-petg-validation.json")
+        ),
+    )
+
+
 def test_fixture_is_ready_for_a1_mini(
     tmp_path: Path,
 ) -> None:
@@ -96,6 +106,33 @@ def test_oversized_fixture_is_not_ready(
         for result in report.results
         if result.check.value == "build_volume_fit"
     )
+
+
+def test_fixture_too_wide_for_the_a1_mini_is_ready_for_the_a1(
+    tmp_path: Path,
+) -> None:
+    fixture_path = tmp_path / "fixture.stl"
+    fixture_path.write_text("fixture", encoding="utf-8")
+    wide = cq.Workplane("XY").box(245.0, 200.0, 30.0)
+    reports = {
+        name: evaluate_slicing_readiness(
+            candidate_id="candidate-wide",
+            fixture_model=wide,
+            fixture_artifact_path=fixture_path,
+            printer_profile=printer,
+            material_profile=material,
+            slicer_profile=slicer,
+        )
+        for name, (printer, material, slicer) in (
+            ("a1-mini", profiles()),
+            ("a1", a1_profiles()),
+        )
+    }
+
+    assert reports["a1-mini"].ready_for_slicing is False
+    assert reports["a1"].ready_for_slicing is True
+    assert reports["a1"].printer_profile_id == "bambu-lab-a1"
+    assert reports["a1"].build_margin_mm == {"x": 11.0, "y": 56.0, "z": 226.0}
 
 
 def test_writes_immutable_readiness_report(
