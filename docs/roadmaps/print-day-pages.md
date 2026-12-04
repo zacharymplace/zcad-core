@@ -11,8 +11,9 @@ The [z-cadalog](z-cadalog.md) solved the same problem for the catalogue: a scrip
 edited. This design does the same for print day: **every part whose trial is open and whose slice is ready is on the pages, with its figures
 and its checks read from its records**, and the only hand-written content is what a person knows that no record does.
 
-**Status (2026-11-11): phase 1 is built.** `python scripts/build-print-day.py` writes `print-day/print-day.json`; the pages are
-phases 2 to 4. See [Phase 1, as built](#phase-1-as-built).
+**Status (2026-12-03): phase 1 is built; phases 2 to 4 are replaced.** `python scripts/build-print-day.py` writes
+`print-day/print-day.json`, and cad-automation's `zcad print-day` draws the one print-day page from it, beside that repository's own trials.
+See [Phase 1, as built](#phase-1-as-built) and [the pages are cad-automation's](#decision-the-pages-are-cad-automations).
 
 ## What a print is
 
@@ -55,26 +56,29 @@ Coupons first, since they tell every later plate how the printer fits; then the 
 before a long print is committed; then, on a second side, anything over an hour. Optional prints follow the required ones on their side. A
 print whose notes name an `after` follows the one it names.
 
-## Decision: the pages read data; their templates are the engine's
+## Decision: the pages are cad-automation's
 
-`scripts/build-print-day.py` writes `print-day/print-day.json` and copies two templates from `scripts/print-day/`: `sheet.html` and
-`trials.html`. Each page fetches `print-day.json`, as the z-cadalog's page fetches `catalog.json`. The checklist's per-kind controls (a
-fixture's checks, a Gridfinity part's fit, a fit coupon's holes, a snap coupon's drawers) move into its template unchanged; what each card
-holds comes from the data.
+*Decided 2026-12-03, after phase 1; it replaces the two decisions this design first made here, templates in this repository and pages
+published as the z-cadalog is.*
 
-Each print's id on the checklist is its folder under `evidence/` (`joints/a1-mini-petg-fit-01`), so an answer saved against it stays with that
-print however the page is regenerated, and `record-print-day.py` finds the print by the same path. The checklist's saved answers are empty on
-2026-10-12, so the hand-written ids can be dropped without moving anything.
+One print day puts both repositories' parts on the same printer, so one page carries it. cad-automation's `zcad print-day` already drew a page
+for that repository's own trials; it now also runs `scripts/build-print-day.py` against this checkout's evidence and puts every print in its
+`print-day.json` on the same sheet, in the order by rule, coupons and boats first. A print sliced for another printer than the page's is left
+off, with why. Each card is drawn from the data: a print's checks, measurements, a joint coupon's rungs, a Gridfinity part's fit, its
+disposition choices and its notes.
 
-## Decision: published as the z-cadalog is
+Recording stays here. cad-automation's `zcad record-trial` writes one answer document per print answered, in the form `record-print-day.py`
+reads, shows that script's `--dry-run` plan, and prints the command that records them, to run in this checkout. cad-automation never writes
+into this repository.
 
-The two pages are republished to the same artifacts, with `print-day.json` beside each. `--mark-published` records which evidence each went up
-with, and `--summary`, which `backup-evidence.sh` already runs for the catalogue, says whether the pages still match the evidence: a part built
-and backed up but not yet on the published pages is the drift this design exists to stop.
+What this repository keeps, then, is the data and the recorder, and what cad-automation reads from them is a contract: the fields of
+`print-day.json` as phase 1 built them, and the answer form `record-print-day.py` reads. A change to either is a change to that page.
+
+The hand-written Print Day Sheet and Fixture Fit Trials pages are superseded by cad-automation's published Print day page.
 
 ## Not covered
 
-- **Recording.** `record-print-day.py` is unchanged but for finding a print by its folder.
+- **Recording.** `record-print-day.py` records as before, from the answer documents cad-automation writes.
 - **Which prints happen.** The pages list every print that is ready; the operator still chooses what goes on the bed, and an answer left
   unfinished is skipped as now.
 - **Sweeps.** A [sweep plate](sweep-plates.md) is one plate of several candidates; it joins the pages when sweeps are built.
@@ -84,13 +88,9 @@ and backed up but not yet on the published pages is the drift this design exists
 1. **The data.** The catalogue's record reading moved where both scripts can use it; `build-print-day.py` writing `print-day.json`, with each
    print's figures, checks, measurements, rungs and notes, and the prints left off with why; `print-notes.json` read where present. Tests from
    a fixture evidence tree.
-2. **The sheet.** `sheet.html` drawn from the data, the order by rule, and the Print Day Sheet republished from it, its hand-written notes
-   moved into `print-notes.json`.
-3. **The checklist.** `trials.html` drawn from the data with ids by folder, `record-print-day.py` finding prints by folder, and the Fixture Fit
-   Trials page republished from it.
-4. **Currency.** `--mark-published` for both pages and the line in `backup-evidence.sh`.
 
-Each phase is one PR.
+Phases 2 to 4 (the sheet, the checklist, and `--mark-published` with its line in `backup-evidence.sh`) are not built: cad-automation's page
+replaces them. See [the pages are cad-automation's](#decision-the-pages-are-cad-automations).
 
 ### Phase 1, as built
 
@@ -116,7 +116,8 @@ Each phase is one PR.
 
 ## Open questions
 
-- **Whether the two pages should become one.** The sheet is read at the printer and the checklist at the bench; the proposal keeps them
-  apart, generated from one file.
+- **Whether the published page should say which evidence it went up with.** Phase 4 would have recorded it and had `backup-evidence.sh`
+  report a published page that no longer matches the evidence. cad-automation's page states the commit it was built at, but not the
+  evidence's.
 - **Whether `print-notes.json` belongs in the repository instead.** Notes describe a particular build, so they sit with it in `evidence/`; a
   note that should outlive a rebuild is copied forward by the next build's author.
