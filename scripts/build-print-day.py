@@ -74,8 +74,8 @@ def dispositions(record_name: str) -> list[str]:
             if choice is not PhysicalValidationDisposition.PENDING
         ]
 
-    if record_name in ("coupon.json", "joint-coupon.json"):
-        # A coupon has no verdict: it was measured, or it did not print.
+    if record_name in ("coupon.json", "joint-coupon.json", "boat.json"):
+        # A coupon or a boat has no verdict: it was measured, or it did not print.
         return ["measured", "fail"]
 
     if record_name == "guide.json":

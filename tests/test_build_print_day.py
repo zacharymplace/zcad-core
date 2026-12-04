@@ -310,6 +310,11 @@ def test_a_joint_coupon_reads_its_rungs_apart_from_its_checks(evidence: Path) ->
     assert joint["dispositions"] == ["measured", "fail"]
 
 
+def test_a_boat_has_no_verdict_like_a_coupon() -> None:
+    # Its trial takes no disposition; the recorder skips a "fail" as unprinted.
+    assert print_day().dispositions("boat.json") == ["measured", "fail"]
+
+
 def test_a_gridfinity_part_carries_its_fit(evidence: Path) -> None:
     part = prints_by_id(print_day().find_prints(evidence))["gridfinity/bin-1x1x3"]
 
