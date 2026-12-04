@@ -195,6 +195,61 @@ def test_a_coupon_is_found_recorded_and_skipped_when_it_did_not_print(
     assert module.plan(measured, tmp_path)[1] == "already recorded"
 
 
+def test_a_coupon_tongue_left_unanswered_is_recorded_as_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = recorder()
+    build = tmp_path / "coupons" / "c2"
+    trial = build / "trials" / "trial-001"
+    trial.mkdir(parents=True)
+    tongues = [{"name": "tongue_1_percent"}, {"name": "tongue_2_percent"}]
+    (build / "coupon.json").write_text(json.dumps({"tongues": tongues}), "utf-8")
+    monkeypatch.setattr(
+        module, "_run", lambda arguments: {"trial_record": "calibration-coupon-trial"}
+    )
+    answers = tmp_path / "answers"
+    answers.mkdir()
+
+    def answer(**tongue_answers: bool | None):  # type: ignore[no-untyped-def]
+        return read(
+            answers,
+            {
+                "candidate_id": "c2",
+                "observations": {
+                    "printed_cleanly": {"passed": True, "notes": ""},
+                    "features_open": {"passed": True, "notes": ""},
+                    **{
+                        name: {"passed": passed, "notes": ""}
+                        for name, passed in tongue_answers.items()
+                    },
+                },
+                "measurements": {
+                    "slot_1_height_mm": {"value_mm": None, "nominal_mm": 1.0}
+                },
+                "disposition": "measured",
+                "operator_notes": "",
+            },
+        )
+
+    # With no reading and no tongue tested there is nothing to record.
+    assert module.plan(answer(tongue_1_percent=None), tmp_path)[1] == (
+        "skip: a measured needs at least one measurement or tested tongue"
+    )
+
+    # One tongue tested stands in for a reading; the other, absent, is skipped.
+    tested = answer(tongue_1_percent=False)
+    assert module.plan(tested, tmp_path) == ("coupon", "record", build)
+    module.record_coupon(tested, build)
+
+    written = json.loads((trial / "observations.json").read_text(encoding="utf-8"))
+    assert {name: entry["result"] for name, entry in written.items()} == {
+        "printed_cleanly": "pass",
+        "features_open": "pass",
+        "tongue_1_percent": "fail",
+        "tongue_2_percent": "skipped",
+    }
+
+
 def test_a_joint_coupon_is_recorded_from_its_readings(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

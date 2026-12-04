@@ -17,7 +17,9 @@ each finished one:
 - a calibration coupon under ``evidence/coupons/``: writes the same two
   files and runs ``zcad-validation coupon trial complete``. A coupon has no
   verdict: answered ``measured``, its readings are recorded; answered
-  ``fail``, it did not print, so there is nothing to record;
+  ``fail``, it did not print, so there is nothing to record. Its two checks
+  must be answered; a tongue left unanswered is recorded as skipped, and a
+  tested tongue counts in place of a reading;
 - a benchmark boat under ``evidence/boats/``: fills in the trial's own
   ``observations.json`` and ``measurements.json`` and runs
   ``zcad-validation boat trial complete``. Its two checks must be answered;
@@ -65,6 +67,7 @@ from typing import Any
 
 from zcad_core.cli import main as zcad
 from zcad_core.features.benchmark_boat_trial import CHECKS as BOAT_CHECKS
+from zcad_core.features.calibration_coupon import CHECKS as COUPON_CHECKS
 from zcad_core.profiles import derive_compensation_profile
 from zcad_core.profiles.compensation import FIGURES
 
@@ -284,20 +287,61 @@ def record_enclosure(
     return {"trial_record": completed["trial_record"]}
 
 
+def coupon_tongues(build: Path) -> list[str]:
+    """The names of a coupon's tongues, from its build record."""
+
+    record = json.loads((build / "coupon.json").read_text(encoding="utf-8"))
+
+    return [tongue["name"] for tongue in record.get("tongues", [])]
+
+
+def coupon_unfinished(answer: Answer, build: Path) -> str | None:
+    """Why a coupon's answer cannot be recorded yet, if it cannot. Only its two
+    checks must be answered; a tongue left unanswered is recorded as skipped."""
+
+    open_checks = [
+        check
+        for check, _ in COUPON_CHECKS
+        if answer.observations.get(check, {}).get("passed") is None
+    ]
+
+    if open_checks:
+        return f"unanswered checks: {', '.join(open_checks)}"
+
+    if not answer.disposition:
+        return "no disposition"
+
+    if answer.disposition in GIVE_UP:
+        return "the coupon did not print, so it has nothing to record; print another"
+
+    tested = [
+        name
+        for name in coupon_tongues(build)
+        if answer.observations.get(name, {}).get("passed") is not None
+    ]
+
+    if not answer.measured and not tested:
+        return f"a {answer.disposition} needs at least one measurement or tested tongue"
+
+    return None
+
+
 def record_coupon(answer: Answer, build: Path) -> dict[str, Any]:
-    """Record a coupon trial: its two checks and every feature measured."""
+    """Record a coupon trial: its two checks, each tongue tested or skipped,
+    and every feature measured."""
 
     trial = build / "trials" / "trial-001"
-    _write(
-        trial / "observations.json",
-        {
-            check: {
-                "result": "pass" if entry["passed"] else "fail",
-                "notes": entry.get("notes", ""),
-            }
-            for check, entry in answer.observations.items()
-        },
-    )
+    observations = {}
+
+    for check in [check for check, _ in COUPON_CHECKS] + coupon_tongues(build):
+        given = answer.observations.get(check, {})
+        passed = given.get("passed")
+        observations[check] = {
+            "result": "skipped" if passed is None else "pass" if passed else "fail",
+            "notes": given.get("notes", ""),
+        }
+
+    _write(trial / "observations.json", observations)
     _write(trial / "measurements.json", answer.measured)
     completed = _run(
         [
@@ -506,11 +550,10 @@ def plan(answer: Answer, evidence_root: Path) -> tuple[str, str, Path | None]:
         reason = boat_unfinished(answer)
     elif kind == "joint":
         reason = joint_unfinished(answer)
+    elif kind == "coupon":
+        reason = coupon_unfinished(answer, location)
     else:
         reason = answer.unfinished()
-
-    if reason is None and kind == "coupon" and answer.disposition in GIVE_UP:
-        reason = "the coupon did not print, so it has nothing to record; print another"
 
     if (
         reason is None
