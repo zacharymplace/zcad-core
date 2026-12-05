@@ -1378,6 +1378,12 @@
       "status": "design_default",
       "note": "The fit coupon's own design choice, as features/joint_coupon.py states"
     },
+    "features/labels.py:_CUTTER_OVERSHOOT_MM": {
+      "status": "unstated"
+    },
+    "features/labels.py:_NO_CUT_VOLUME_MM3": {
+      "status": "unstated"
+    },
     "features/lid_hinge.py:CATCH_BUMP_MM": {
       "status": "unstated"
     },
