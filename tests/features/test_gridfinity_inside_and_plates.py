@@ -70,6 +70,31 @@ def test_a_label_tab_is_a_shelf_on_the_back_wall(divided: GridfinityPart) -> Non
     assert not inside(divided, -30.0, back - LABEL_TAB_DEPTH_MM + 1.0, top - 3.0)
 
 
+def test_the_bin_reports_each_label_tab_top(divided: GridfinityPart) -> None:
+    back = (41.5 - 2.4) / 2
+    top = 28.0 - 0.35 - 0.5
+    tops = divided.label_tab_tops_mm
+
+    # One per back compartment, left to right, each the shelf's flat top.
+    assert len(tops) == 3
+    assert [t[0] for t in tops] == sorted(t[0] for t in tops)
+
+    for x0, x1, y_front, y_back, z in tops:
+        x, y = (x0 + x1) / 2, (y_front + y_back) / 2
+
+        assert y_back == pytest.approx(back)
+        assert y_back - y_front == pytest.approx(LABEL_TAB_DEPTH_MM)
+        assert z == pytest.approx(top)
+        assert inside(divided, x, y, z - 0.3)
+        assert not inside(divided, x, y, z + 0.3)
+        assert inside(divided, x0 + 0.3, y_front + 0.3, z - 0.3)
+        assert inside(divided, x1 - 0.3, y_back - 0.3, z - 0.3)
+
+
+def test_a_bin_without_label_tabs_reports_none() -> None:
+    assert build_bin(BinSpec(1, 1, 3), PROFILE).label_tab_tops_mm == ()
+
+
 def test_screw_holes_rise_through_the_base_but_not_into_the_cavity(
     divided: GridfinityPart,
 ) -> None:
