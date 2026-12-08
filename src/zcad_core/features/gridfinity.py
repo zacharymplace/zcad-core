@@ -40,6 +40,7 @@ from zcad_core.features.gridfinity_inside import (
     Inside,
     compartment_points,
     divider_walls,
+    label_tab_tops,
     label_tabs,
     plan_inside,
 )
@@ -339,6 +340,7 @@ def build_bin(
         profile_id=str(profile.get("profile_id", "")),
         tolerance_status=str(profile.get("tolerance_status", "unknown")),
         warnings=_fit_warnings(side_shortfall_mm) + located_warnings(spec),
+        label_tab_tops_mm=tuple(label_tab_tops(inside)) if spec.label_tabs else (),
     )
 
 

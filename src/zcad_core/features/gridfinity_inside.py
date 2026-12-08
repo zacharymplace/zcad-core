@@ -121,13 +121,15 @@ def divider_walls(inside: Inside) -> list[cq.Workplane]:
     return walls
 
 
-def label_tabs(inside: Inside) -> list[cq.Workplane]:
-    """A shelf along the back wall of each compartment in the back row, refused for a compartment
-    too shallow to take one and still be reached into."""
+def label_tab_tops(inside: Inside) -> list[tuple[float, float, float, float, float]]:
+    """The top face of each label tab, left to right, as (x0, x1, y_front, y_back, z): the
+    shelf's flat top, from its front edge back to the cavity's back wall, where a label is
+    printed or cut. Refused for a back compartment too shallow to take a tab and still be
+    reached into."""
 
     back = max(y1 for _, _, _, y1 in inside.compartments)
-    row = [c for c in inside.compartments if abs(c[3] - back) <= 1e-6]
-    tabs = []
+    row = sorted(c for c in inside.compartments if abs(c[3] - back) <= 1e-6)
+    tops = []
 
     for x0, x1, y0, y1 in row:
         if y1 - y0 < 2 * LABEL_TAB_DEPTH_MM:
@@ -136,14 +138,25 @@ def label_tabs(inside: Inside) -> list[cq.Workplane]:
                 f"back compartments are {y1 - y0:.1f} mm deep: they need twice that"
             )
 
-        top = inside.top_mm
+        tops.append((x0, x1, y1 - LABEL_TAB_DEPTH_MM, y1, inside.top_mm))
+
+    return tops
+
+
+def label_tabs(inside: Inside) -> list[cq.Workplane]:
+    """A shelf along the back wall of each compartment in the back row, its top where
+    ``label_tab_tops`` says."""
+
+    tabs = []
+
+    for x0, x1, y_front, y1, top in label_tab_tops(inside):
         d, face = LABEL_TAB_DEPTH_MM, LABEL_TAB_FACE_MM
         # Seen from the side: the shelf's top, its front face, and a 45-degree underside back
         # to the wall.
         profile = [
             (y1 + 1.0, top),
-            (y1 - d, top),
-            (y1 - d, top - face),
+            (y_front, top),
+            (y_front, top - face),
             (y1, top - face - d),
             (y1 + 1.0, top - face - d),
         ]

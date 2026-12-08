@@ -50,6 +50,9 @@ class GridfinityPart:
     tolerance_status: str
     warnings: tuple[str, ...] = field(default_factory=tuple)
     pieces: tuple[cq.Workplane, ...] = ()
+    # A bin's label tab tops, left to right, as (x0, x1, y_front, y_back, z) in the bin's
+    # frame: where to print or cut a label without re-deriving the bin's inside.
+    label_tab_tops_mm: tuple[tuple[float, float, float, float, float], ...] = ()
 
     @property
     def passed(self) -> bool:
